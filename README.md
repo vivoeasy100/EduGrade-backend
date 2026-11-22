@@ -122,3 +122,7 @@ flowchart LR
 - **Erro `TesseractNotFoundError`:** O Tesseract OCR precisa estar instalado no sistema operacional (não apenas via `pip`). Instale com `sudo apt install tesseract-ocr` (Linux), `brew install tesseract` (Mac) ou pelo instalador oficial no Windows.
 - **Erro de tabela inexistente ao rodar a API:** Execute `alembic upgrade head` para criar as tabelas no banco antes de iniciar o Uvicorn.
 - **Bloqueio de CORS no Frontend:** Confira se `http://localhost:8080` está na lista `CORS_ORIGINS` do `.env` e reinicie o servidor.
+ 
+## Validacao da API 
+ 
+Antes de publicar alteracoes, verifique os endpoints, os codigos de resposta HTTP e o tratamento de dados invalidos. 
