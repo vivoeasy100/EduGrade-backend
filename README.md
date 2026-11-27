@@ -87,3 +87,38 @@ pytest tests/unit/test_auth.py -v
 Repositório separado: [EduGrade-frontend](https://github.com/vivoeasy100/EduGrade-frontend)
 
 O frontend consome esta API via `API_BASE_URL` configurável via `.env`.
+
+## Arquitetura em Camadas
+
+- **Routes (`api/routes`)**: Recebe requisições HTTP, valida entrada via Pydantic e retorna respostas.
+- **Services (`services`)**: Concentra as regras de negócio e orquestra chamadas entre repositórios e integrações.
+- **Repositories (`repositories`)**: Isola as consultas e operações no banco de dados via SQLAlchemy.
+- **Integrations (`integrations`)**: Conecta serviços externos e utilitários pesados (OCR, IA, PDF, QR Code, Storage e Email).
+
+## Pipeline de Correção
+
+```mermaid
+flowchart LR
+    A[Upload de Prova] --> B[POST /api/v1/imports]
+    B --> C[Job Assíncrono]
+    C --> D[Leitura PDF / QR Code]
+    D --> E[Tesseract OCR]
+    E --> F[Correção via OpenAI API]
+    F --> G[(Banco de Dados)]
+    G --> H[GET /api/v1/jobs/id]
+```
+
+## Variáveis de Ambiente
+
+| Variável | Obrigatória | Descrição |
+| :--- | :---: | :--- |
+| `DATABASE_URL` | **Sim** | String de conexão com o banco (SQLite ou PostgreSQL assíncrono) |
+| `SECRET_KEY` | **Sim** | Chave secreta usada para assinar tokens JWT |
+| `CORS_ORIGINS` | **Sim** | Lista JSON de origens liberadas (ex: `["http://localhost:8080"]`) |
+| `OPENAI_API_KEY` | **Sim** | Chave da API da OpenAI para correção automática com IA |
+
+## Solução de Problemas Comuns
+
+- **Erro `TesseractNotFoundError`:** O Tesseract OCR precisa estar instalado no sistema operacional (não apenas via `pip`). Instale com `sudo apt install tesseract-ocr` (Linux), `brew install tesseract` (Mac) ou pelo instalador oficial no Windows.
+- **Erro de tabela inexistente ao rodar a API:** Execute `alembic upgrade head` para criar as tabelas no banco antes de iniciar o Uvicorn.
+- **Bloqueio de CORS no Frontend:** Confira se `http://localhost:8080` está na lista `CORS_ORIGINS` do `.env` e reinicie o servidor.
