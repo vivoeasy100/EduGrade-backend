@@ -88,7 +88,7 @@ Repositório separado: [EduGrade-frontend](https://github.com/vivoeasy100/EduGra
 
 O frontend consome esta API via `API_BASE_URL` configurável via `.env`.
 
-## Arquitetura em Camadas
+## Arquitetura em Camadas 
 
 - **Routes (`api/routes`)**: Recebe requisições HTTP, valida entrada via Pydantic e retorna respostas.
 - **Services (`services`)**: Concentra as regras de negócio e orquestra chamadas entre repositórios e integrações.
